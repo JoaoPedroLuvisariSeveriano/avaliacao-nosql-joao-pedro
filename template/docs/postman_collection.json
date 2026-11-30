@@ -1,0 +1,335 @@
+{
+  "info": {
+    "_postman_id": "a7f2d3c1-8c3e-4b4a-9c5d-202611300001",
+    "name": "Avaliação P2 NoSQL - Produtos e Categorias",
+    "description": "Coleção Postman v2.1 completa para validação da API REST (Node.js, TypeScript, Express, Mongoose, MongoDB) da Avaliação P2 de Banco de Dados Não Relacional.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "categoriaId",
+      "value": "COLE_UM_OBJECTID_DE_CATEGORIA_VALIDO"
+    },
+    {
+      "key": "productId",
+      "value": "COLE_UM_OBJECTID_DE_PRODUTO_VALIDO"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. CRUD Básico",
+      "item": [
+        {
+          "name": "POST /api/products (Criar produto válido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Monitor 24 Teste\",\n  \"descricao\": \"Monitor Full HD 24 polegadas\",\n  \"preco\": 899.9,\n  \"estoque\": 10,\n  \"ativo\": true,\n  \"categoriaId\": \"{{categoriaId}}\",\n  \"tags\": [\"monitor\", \"fullhd\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/products/:id (ID válido -> 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/products/:id (ID inválido -> 400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/id-invalido-123",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "id-invalido-123"]
+            }
+          }
+        },
+        {
+          "name": "GET /api/products/:id (ID inexistente -> 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/000000000000000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "000000000000000000000000"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Filtros e Operadores Seguros",
+      "item": [
+        {
+          "name": "Igualdade (?ativo=true)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?ativo=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [{ "key": "ativo", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "Comparação $lte (?estoqueMax=10)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?estoqueMax=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [{ "key": "estoqueMax", "value": "10" }]
+            }
+          }
+        },
+        {
+          "name": "Intervalo $gte/$lte (?precoMin=100&precoMax=500)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?precoMin=100&precoMax=500",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "precoMin", "value": "100" },
+                { "key": "precoMax", "value": "500" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Regex segura (?termo=usb)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?termo=usb",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [{ "key": "termo", "value": "usb" }]
+            }
+          }
+        },
+        {
+          "name": "Regex segura com metacaracteres (?termo=usb.*+?^$())",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?termo=usb.*%2B%3F%5E%24()",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [{ "key": "termo", "value": "usb.*+?^$()" }]
+            }
+          }
+        },
+        {
+          "name": "Lógico $and (?ativo=true&precoMin=100)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?ativo=true&precoMin=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "ativo", "value": "true" },
+                { "key": "precoMin", "value": "100" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lógico $or (?ativo=true&precoMin=100&modo=ou)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?ativo=true&precoMin=100&modo=ou",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "ativo", "value": "true" },
+                { "key": "precoMin", "value": "100" },
+                { "key": "modo", "value": "ou" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Existência $exists (?somenteComDescricao=true)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?somenteComDescricao=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [{ "key": "somenteComDescricao", "value": "true" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Paginação",
+      "item": [
+        {
+          "name": "Paginação normal (?page=1&limit=5)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?page=1&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Paginação com teto estrito (?page=1&limit=100 -> limit: 50)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?page=1&limit=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "100" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Atualização ($set/$inc) e Desativação",
+      "item": [
+        {
+          "name": "PATCH /api/products/:id ($set e $inc)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preco\": 950,\n  \"estoqueDelta\": -2,\n  \"descricao\": \"Monitor atualizado\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/products/:id (Bloquear estoque negativo -> 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estoqueDelta\": -9999\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/products/:id (Desativar ativo: false)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Relatório Aggregation Framework",
+      "item": [
+        {
+          "name": "GET /api/reports/stock-by-category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/stock-by-category",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "stock-by-category"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
